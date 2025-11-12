@@ -1,0 +1,77 @@
+# TP : Palindromes
+print("Anagramme v2".center(80, '_'))
+
+
+def normaliser_chaine_de_caracteres(chaine_de_caracteres):
+    """
+    Normalise une chaîne de caractères en supprimant les accents, les ligatures, les espaces et les caractères spéciaux
+    :param chaine_de_caracteres: La chaîne de caractères à normaliser
+    :return: La chaîne de caractères normalisée
+    """
+    chaine_normalisee = str(chaine_de_caracteres).strip().lower()
+    transformation = str.maketrans(
+        "àäâéèëêïîöôùüûÿŷç", # Caractère à modifier
+        "aaaeeeeiioouuuyyc", # Caractères à remplacer
+        "(&#~-_.…?,;:!) '’\"\t\n") # Caractères à supprimer (à compléter en fonction)
+    chaine_normalisee = chaine_normalisee.translate(transformation)
+    ligatures = str.maketrans({'Æ': "Ae", 'æ': "ae", 'Œ': "Oe", 'œ': "oe"})
+    chaine_normalisee = chaine_normalisee.translate(ligatures)
+    return chaine_normalisee
+
+
+def decomposition_phrase(phrase):
+    """
+    Décompose une phrase en une liste de mots
+    :param phrase: La phrase à décomposer
+    :return: La liste des mots de la phrase
+    """
+    phrase = normaliser_chaine_de_caracteres(phrase)
+    dictionnaire = {}
+    for caractere in phrase:
+        dictionnaire[caractere] = phrase.count(caractere)
+    dictionnaire = dict(sorted(dictionnaire.items()))
+    # print(une_phrase, "=>", un_dictionnaire)
+    return dictionnaire
+
+
+def est_une_anagramme(phrase_originale, phrase_a_tester):
+    """
+    Détermine si une phrase est une anagramme d'une autre phrase
+    :param phrase_originale: La phrase de référence
+    :param phrase_a_tester: La phrase à tester
+    :return: True si la phrase à tester est une anagramme de la phrase de référence, False sinon
+    """
+    decomposition_originale = decomposition_phrase(phrase_originale)
+    decomposition_a_tester = decomposition_phrase(phrase_a_tester)
+    return decomposition_originale.items() == decomposition_a_tester.items()
+
+
+dictionnaire_anagrammes = {
+    "Chien": "Niche",
+    "Pablo Picasso": "Pascal Obispo",
+    "Alcofribas Nasier": "François Rabelais",
+    "Albert Einstein": "Rien n’est établi",
+    "Léonard de Vinci": "Créa le don divin",
+    "Alain Chabat": "Habita Canal",
+}
+
+# On teste une première phrase
+print("Est-ce qu'il s'agit d'une anagramme ?")
+PATTERN = "\t• \"{}\" : \"{}\" ? {}"
+PHRASE_ORIGINALE = "C'est quoi ce truc…"
+PHRASE_A_TESTER = "C'est quoi ce machin…"
+print(PATTERN.format(
+    PHRASE_ORIGINALE,
+    PHRASE_A_TESTER,
+    est_une_anagramme(PHRASE_ORIGINALE, PHRASE_A_TESTER))
+)
+
+# On teste les phrases du dictionnaire
+for phrase_originale, phrase_a_tester in dictionnaire_anagrammes.items():
+    print(PATTERN.format(
+        phrase_originale,
+        phrase_a_tester,
+        est_une_anagramme(phrase_originale, phrase_a_tester))
+    )
+
+print(('_' * 60) + "Fin du programme")
